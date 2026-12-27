@@ -1,6 +1,6 @@
 # OBS-web-plus
 
-#### The easiest way to control [OBS](https://obsproject.com/) remotely
+#### The NEW easiest way to control [OBS](https://obsproject.com/) remotely
 
 OBS-web-plus is a fork of [OBS-web](https://github.com/Niek/obs-web) by [Niek van der Maas](https://niekvandermaas.nl/) and its contributors. It was modified by Nate Jensen in December 2026: rebuilt with plain HTML5, jQuery and CSS, with a new dark design and persistent login.
 
