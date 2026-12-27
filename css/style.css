@@ -1238,6 +1238,11 @@ dialog.modal-card::backdrop {
   background: hsl(0, 0%, 32%);
 }
 
+.logout-bottom {
+  margin: 0 auto;
+  max-width: 400px;
+}
+
 /* ---------- 11. scene items drawer ---------- */
 
 .scene-items-scrim {

@@ -172,7 +172,9 @@
     Icons.set($('#btn-save-replay .icon'), isSaveReplay ? 'check' : 'save')
 
     $('#profile-select, #collection-select').prop('hidden', !c)
-    $('#btn-disconnect').prop('hidden', !c)
+    $('#btn-disconnect, #btn-logout-bottom').prop('hidden', !c)
+    // No heading over an empty page while reconnecting after a reload
+    $('#app .section-title').prop('hidden', !scenes.length)
     $('#burger').prop('hidden', !sessionActive) // the menu is empty when logged out
 
     // While reconnecting, the page stays exactly where it was: only the
@@ -290,6 +292,8 @@
   var currentDetails = null
   var reconnectTimer = null
   var reconnectAttempts = 0
+  var giveUpTimer = null
+  var RECONNECT_LIMIT_MS = 10000
 
   // Close the socket without it counting as a lost connection.
   async function closeSocket () {
@@ -333,6 +337,8 @@
         ' (using RPC ' + info.negotiatedRpcVersion + ')')
     } catch (e) {
       console.log(e)
+      // Logged out (or gave up) while this reconnect was still in flight
+      if (auto && !sessionActive) return
       if (!auto) {
         ObsDiag.log('Error: ' + e.message)
         $('#diagnostics').prop('hidden', false).prop('open', true)
@@ -375,6 +381,27 @@
     }, delay)
   }
 
+  // Reconnecting can't go on forever (e.g. after leaving the Wi-Fi network that
+  // OBS is on). The limit only counts while the page is visible, so switching
+  // apps doesn't use it up.
+  function startGiveUpTimer () {
+    if (giveUpTimer || !sessionActive || connected || document.visibilityState === 'hidden') return
+    giveUpTimer = setTimeout(giveUp, RECONNECT_LIMIT_MS)
+  }
+
+  function stopGiveUpTimer () {
+    clearTimeout(giveUpTimer)
+    giveUpTimer = null
+  }
+
+  // Back to the login page. Unlike logout(), the saved 24-hour session is kept:
+  // the form stays filled in, and a reload back on the right network logs in.
+  async function giveUp () {
+    giveUpTimer = null
+    if (!sessionActive || connected) return
+    await showLogin('Could not reconnect to OBS. Check your Wi-Fi network, then tap Connect.')
+  }
+
   // The socket dropped while logged in: keep everything on screen, show the
   // banner, and reconnect.
   function connectionLost () {
@@ -384,6 +411,7 @@
     errorMessage = 'Reconnecting…'
     updateNav()
     scheduleReconnect(true)
+    startGiveUpTimer()
   }
 
   // Called whenever the page comes back (tab/app switched back, bfcache
@@ -403,8 +431,9 @@
           await closeSocket()
           connectionLost()
         }
-      } else if (!connecting) {
-        scheduleReconnect(true)
+      } else {
+        startGiveUpTimer()
+        if (!connecting) scheduleReconnect(true)
       }
     } finally {
       checking = false
@@ -413,8 +442,16 @@
 
   // Explicit log out: forgets the session.
   async function logout (message) {
-    sessionActive = false
     clearSession()
+    $password.val('')
+    window.history.replaceState('', document.title, window.location.pathname + window.location.search) // drop the hash
+    await showLogin(message || 'Disconnected')
+  }
+
+  // Drops the connection and returns to the login page.
+  async function showLogin (message) {
+    sessionActive = false
+    stopGiveUpTimer()
     clearTimeout(reconnectTimer)
     reconnectTimer = null
     reconnectAttempts = 0
@@ -423,10 +460,9 @@
     connected = false
     isProgramItemsPanelOpen = false
     isPreviewItemsPanelOpen = false
-    $password.val('')
-    errorMessage = message || 'Disconnected'
-    window.history.replaceState('', document.title, window.location.pathname + window.location.search) // drop the hash
+    errorMessage = message
     updateNav()
+    window.scrollTo(0, 0)
   }
 
   // Everything that exists only while connected. Panel open/closed state is
@@ -458,6 +494,7 @@
     sessionActive = true
     errorMessage = ''
     reconnectAttempts = 0
+    stopGiveUpTimer()
     if (manualLogin && currentDetails) {
       saveSession(currentDetails.address, currentDetails.password) // starts the 24 h
       manualLogin = false
@@ -610,7 +647,7 @@
     setTimeout(function () { $button.text('Copy log') }, 2500)
   })
 
-  $('#btn-disconnect').on('click', function () { logout() })
+  $('#btn-disconnect, #btn-logout-bottom').on('click', function () { logout() })
   $('#stream-start').on('click', confirmAction('Start', 'Stream', 'StartStream'))
   $('#stream-stop').on('click', confirmAction('Stop', 'Stream', 'StopStream'))
   $('#rec-start').on('click', confirmAction('Start', 'Recording', 'StartRecord'))
@@ -817,6 +854,9 @@
 
     // Coming back to the page (switching apps, bfcache restore, network back)
     // must never log the user out: check the socket and reconnect if needed.
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') stopGiveUpTimer()
+    })
     document.addEventListener('visibilitychange', checkConnection)
     window.addEventListener('pageshow', checkConnection)
     window.addEventListener('online', checkConnection)
@@ -844,6 +884,7 @@
       $host.val(session.address)
       updateNav()
       connect(true)
+      startGiveUpTimer()
     }
   })
 })(jQuery)

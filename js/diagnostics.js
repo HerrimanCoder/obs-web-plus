@@ -5,7 +5,7 @@
 (function (global) {
   'use strict'
 
-  var BUILD = '2026-12-13'
+  var BUILD = '2026-12-27'
   var MAX_LINES = 300
   var PROBE_MS = 8000
   var lines = []

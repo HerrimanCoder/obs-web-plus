@@ -114,11 +114,11 @@
             The NEWER easiest way to control <a href="https://obsproject.com/" target="_blank" rel="noreferrer">OBS</a> remotely.
           </p>
 
-          <form id="connect-form" class="connect-form">
+          <form id="connect-form" class="connect-form" method="post" autocomplete="on">
             <div class="form-field">
               <label class="form-label" for="host">OBS address</label>
               <div class="connect-address">
-                <input id="host" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" />
+                <input id="host" name="username" class="input" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="url" />
                 <button type="button" id="qr-button" class="btn qr-scan-button" title="Scan OBS QR code" aria-label="Scan OBS QR code" hidden>
                   <span class="icon" data-icon="qr"></span>
                 </button>
@@ -128,6 +128,7 @@
               <label class="form-label" for="password">Password</label>
               <input
                 id="password"
+                name="password"
                 class="input"
                 type="password"
                 autocomplete="current-password"
@@ -159,6 +160,11 @@
         <div id="preview-bottom"></div>
         <div id="switchers"></div>
         <div id="mixer"></div>
+        <div class="logout-bottom">
+          <button type="button" id="btn-logout-bottom" class="btn is-danger is-light is-large" hidden>
+            <span class="icon" data-icon="plug"></span><span>Logout</span>
+          </button>
+        </div>
       </section>
     </main>
 
