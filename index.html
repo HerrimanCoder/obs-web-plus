@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0d1014" />
+    <title>OBS-web-plus remote control</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <nav class="navbar" aria-label="main navigation">
+      <a class="navbar-brand" href="./">
+        <img src="favicon.png" alt="" class="rotate" />
+        <span class="navbar-title">OBS-web-plus</span>
+      </a>
+      <button type="button" class="navbar-burger" id="burger" aria-label="menu" aria-expanded="false" aria-controls="navmenu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div id="navmenu" class="navbar-menu">
+        <div class="nav-group">
+          <!-- Shown while not connected / reconnecting -->
+          <button type="button" id="status-msg" class="btn is-danger is-light" disabled hidden>Disconnected</button>
+
+          <!-- Shown while connected -->
+          <button type="button" id="stats" class="btn is-info is-light" disabled hidden>Connected</button>
+        </div>
+
+        <div class="nav-group">
+          <button type="button" id="stream-stop" class="btn is-danger" title="Stop Stream" hidden>
+            <span class="icon" data-icon="stream-off"></span><span class="js-time"></span>
+          </button>
+          <button type="button" id="stream-health" class="btn is-success is-light" title="Stream connection quality" disabled hidden>
+            <span class="icon" data-icon="wifi"></span><span class="js-text"></span>
+          </button>
+          <button type="button" id="stream-start" class="btn is-danger is-light" title="Start Stream" hidden>
+            <span class="icon" data-icon="stream"></span>
+          </button>
+
+          <button type="button" id="rec-resume" class="btn is-danger" title="Resume Recording" hidden>
+            <span class="icon" data-icon="play"></span>
+          </button>
+          <button type="button" id="rec-pause" class="btn is-success" title="Pause Recording" hidden>
+            <span class="icon" data-icon="pause"></span>
+          </button>
+          <button type="button" id="rec-stop" class="btn is-danger" title="Stop Recording" hidden>
+            <span class="icon" data-icon="stop"></span><span class="js-time"></span>
+          </button>
+          <button type="button" id="rec-start" class="btn is-danger is-light" title="Start Recording" hidden>
+            <span class="icon" data-icon="record"></span>
+          </button>
+
+          <button type="button" id="vcam-stop" class="btn is-danger" title="Stop Virtual Webcam" hidden>
+            <span class="icon" data-icon="camera-off"></span>
+          </button>
+          <button type="button" id="vcam-start" class="btn is-danger is-light" title="Start Virtual Webcam" hidden>
+            <span class="icon" data-icon="camera"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <button type="button" id="btn-studio" class="btn is-link is-light" title="Toggle Studio Mode" hidden>
+            <span class="icon" data-icon="studio"></span>
+          </button>
+          <button type="button" id="btn-preview-items" class="btn is-success is-light" title="Show/Hide Preview Scene Items" hidden>
+            <span class="icon" data-icon="layers"></span>
+          </button>
+          <button type="button" id="btn-program-items" class="btn is-danger is-light" title="Show/Hide Program (Live) Scene Items" hidden>
+            <span class="icon" data-icon="layers"></span>
+          </button>
+          <button type="button" id="btn-scene-top" class="btn is-link is-light" title="Show Scene on Top" hidden>
+            <span class="icon" data-icon="split"></span>
+          </button>
+          <button type="button" id="btn-edit" class="btn is-link is-light" title="Edit Scenes" hidden>
+            <span class="icon" data-icon="edit"></span>
+          </button>
+          <button type="button" id="btn-icon-mode" class="btn is-link is-light" title="Show Scenes as Icons" hidden>
+            <span class="icon" data-icon="badge"></span>
+          </button>
+          <button type="button" id="btn-replay" class="btn is-link is-light" title="Toggle Replay Buffer" hidden>
+            <span class="icon" data-icon="replay"></span><span class="js-text"></span>
+          </button>
+          <button type="button" id="btn-save-replay" class="btn is-link is-light" title="Save Replay Buffer" hidden>
+            <span class="icon" data-icon="save"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span id="profile-select" class="select" hidden></span>
+          <span id="collection-select" class="select" hidden></span>
+        </div>
+
+        <div class="nav-group nav-group-end">
+          <button type="button" id="btn-disconnect" class="btn is-danger is-light" title="Log out and disconnect from OBS" hidden>
+            <span class="icon" data-icon="plug"></span><span>Log out</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div id="reconnect-banner" class="reconnect-banner" role="status" hidden>Reconnecting to OBS…</div>
+
+    <main class="container">
+      <!-- Shown while not connected -->
+      <section id="welcome" class="login">
+        <div class="login-card">
+          <img class="login-logo" src="logo.png" alt="OBS Web+ logo" width="600" height="600" />
+          <h1 class="login-title visually-hidden">OBS-web-plus</h1>
+          <p class="login-subtitle">
+            The NEWER easiest way to control <a href="https://obsproject.com/" target="_blank" rel="noreferrer">OBS</a> remotely.
+          </p>
+
+          <form id="connect-form" class="connect-form">
+            <div class="form-field">
+              <label class="form-label" for="host">OBS address</label>
+              <div class="connect-address">
+                <input id="host" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" />
+                <button type="button" id="qr-button" class="btn qr-scan-button" title="Scan OBS QR code" aria-label="Scan OBS QR code" hidden>
+                  <span class="icon" data-icon="qr"></span>
+                </button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="password">Password</label>
+              <input
+                id="password"
+                class="input"
+                type="password"
+                autocomplete="current-password"
+              />
+            </div>
+            <p id="login-message" class="login-message" role="alert" hidden></p>
+            <button type="submit" class="btn is-primary is-large">Connect</button>
+          </form>
+
+          <details id="diagnostics" class="diagnostics" hidden>
+            <summary>Connection log</summary>
+            <pre id="diagnostics-log" tabindex="0"></pre>
+            <button type="button" class="btn" id="diagnostics-copy">Copy log</button>
+          </details>
+
+          <p class="help">
+            Requires <a href="https://github.com/obsproject/obs-studio/releases" target="_blank" rel="noreferrer">OBS Studio 28 or newer</a>.
+            In OBS, enable the server under <strong>Tools &rarr; WebSocket Server Settings</strong>,
+            then enter its address and password above.
+          </p>
+        </div>
+      </section>
+
+      <!-- Shown while connected; filled in by the scripts -->
+      <section id="app" hidden>
+        <div id="preview-top"></div>
+        <h2 class="section-title">Scenes</h2>
+        <div id="scenes"></div>
+        <div id="preview-bottom"></div>
+        <div id="switchers"></div>
+        <div id="mixer"></div>
+      </section>
+    </main>
+
+    <!-- Confirmation dialog for starting/stopping the stream and recordings -->
+    <dialog id="confirm-dialog" class="modal-card" aria-labelledby="confirm-title">
+      <header class="modal-card-head">
+        <p class="modal-card-title" id="confirm-title"></p>
+        <button type="button" class="delete" id="confirm-x" aria-label="close"><span class="icon" data-icon="close"></span></button>
+      </header>
+      <section class="modal-card-body"><p id="confirm-message"></p></section>
+      <footer class="modal-card-foot">
+        <button type="button" class="btn" id="confirm-cancel" autofocus>Cancel</button>
+        <button type="button" class="btn" id="confirm-ok"></button>
+      </footer>
+    </dialog>
+
+    <!-- QR code scanner (only usable where the BarcodeDetector API exists) -->
+    <dialog id="qr-dialog" class="modal-card" aria-labelledby="qr-title">
+      <header class="modal-card-head">
+        <p class="modal-card-title" id="qr-title">Scan OBS QR</p>
+        <button type="button" class="delete" id="qr-x" aria-label="close"><span class="icon" data-icon="close"></span></button>
+      </header>
+      <section class="modal-card-body">
+        <video id="qr-video" class="qr-scanner-video" autoplay muted playsinline></video>
+        <p id="qr-status" class="help"></p>
+        <p class="help">Find it in OBS under WebSocket Server Settings -> Show Connect Info.</p>
+      </section>
+      <footer class="modal-card-foot">
+        <button type="button" class="btn" id="qr-cancel">Cancel</button>
+      </footer>
+    </dialog>
+
+    <footer class="footer">
+      <p><a href="https://github.com/HerrimanCoder/obs-web-plus"><strong>OBS-web-plus</strong></a> - a fork of
+        <a href="https://github.com/Niek/obs-web">OBS-web</a>, the open-source project by
+        <a href="https://niekvandermaas.nl/">Niek van der Maas</a>.
+      </p>
+      <p>Rebuilt with plain HTML5, jQuery and CSS by Nate Jensen.</p>
+    </footer>
+
+    <script src="js/jquery.min.js"></script>
+    <script src="js/diagnostics.js"></script>
+    <script src="js/obs-client.js"></script>
+    <script src="js/audio-helpers.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/scenes.js"></script>
+    <script src="js/preview.js"></script>
+    <script src="js/selects.js"></script>
+    <script src="js/items-panel.js"></script>
+    <script src="js/audio-mixer.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+.DS_Store
+
+# Never publish
+credentials.txt
+archive/
