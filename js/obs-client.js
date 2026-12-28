@@ -331,7 +331,7 @@
   // --- shared helpers --------------------------------------------------------
 
   var obs = new ObsClient()
-  var DEFAULT_OBS_ADDRESS = 'ws://localhost:4455'
+  var DEFAULT_OBS_ADDRESS = 'ws://1.2.3.4:4455'
 
   // Accepts "host:port", "ws://host:port", or the "obsws://host:port/password"
   // links that OBS puts in its connection QR code.

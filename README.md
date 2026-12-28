@@ -4,6 +4,8 @@
 
 OBS-web-plus is a fork of [OBS-web](https://github.com/Niek/obs-web) by [Niek van der Maas](https://niekvandermaas.nl/) and its contributors. It was modified by Nate Jensen in December 2026: rebuilt with plain HTML5, jQuery and CSS, with a new dark design and persistent login.
 
+<img src="screenshots/main.png" alt="OBS-web-plus screenshot" width="300">
+
 Improvements:
 - Unlike `obs-web` you don't get logged out of iPhone->Chrome each time you switch away from the web page and then return. You remain logged in for 24 hours or until you tap `Logout`.
 - Dark theme only. No more blinding white backgrounds.
