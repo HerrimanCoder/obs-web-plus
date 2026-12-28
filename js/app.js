@@ -305,22 +305,33 @@
     writeScrollCookie(Math.round(window.scrollY), SCROLL_MAX_AGE_S)
   }
 
+  var SCROLL_GLIDE_MS = 500
+
   function stopScrollRestore () {
     clearInterval(scrollRestoreTimer)
     scrollRestoreTimer = null
+    $(document.scrollingElement).stop(true)
   }
 
-  // The page grows as scenes, the preview and the mixer arrive from OBS, so
-  // keep re-applying the position for a few seconds. Touching the page stops it.
+  // Glides back to the saved position. The page grows as scenes, the preview
+  // and the mixer arrive from OBS, so wait (briefly) until it is tall enough,
+  // and glide again if it shifts afterwards. Touching the page stops it.
   function restoreScroll () {
     var match = document.cookie.match(new RegExp('(?:^|; )' + SCROLL_COOKIE + '=(\\d+)'))
     stopScrollRestore()
     if (!match || !Number(match[1])) return
     var y = Number(match[1])
-    var until = Date.now() + 3000
+    var started = Date.now()
+    var $page = $(document.scrollingElement)
     scrollRestoreTimer = setInterval(function () {
-      window.scrollTo(0, y)
-      if (Date.now() > until) stopScrollRestore()
+      if ($page.is(':animated')) return
+      var age = Date.now() - started
+      if (age > 3000) return stopScrollRestore()
+      var max = document.documentElement.scrollHeight - window.innerHeight
+      var target = Math.min(y, max)
+      // Still loading: don't glide to a half-way point unless it takes too long
+      if (max < y && age < 1500) return
+      if (Math.abs(window.scrollY - target) > 1) $page.animate({ scrollTop: target }, SCROLL_GLIDE_MS)
     }, 100)
   }
 
