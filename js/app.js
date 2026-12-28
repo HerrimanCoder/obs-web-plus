@@ -282,6 +282,58 @@
     return window.localStorage.getItem('obsAddress') || ''
   }
 
+  // ---- Scroll position -------------------------------------------------
+  // Coming back from another app can rebuild the page (reconnect) or reload it
+  // (the browser discarded the tab), both of which jump to the top. So the
+  // vertical position is kept in a cookie for a day and put back afterwards.
+  var SCROLL_COOKIE = 'obsweb_scroll'
+  var SCROLL_MAX_AGE_S = 24 * 60 * 60
+  var scrollSaveTimer = null
+  var scrollRestoreTimer = null
+
+  function writeScrollCookie (value, maxAge) {
+    document.cookie = SCROLL_COOKIE + '=' + value + '; max-age=' + maxAge +
+      '; path=' + cookiePath() + '; SameSite=Strict' +
+      (window.location.protocol === 'https:' ? '; Secure' : '')
+  }
+
+  function saveScroll () {
+    clearTimeout(scrollSaveTimer)
+    scrollSaveTimer = null
+    // Not on the login page, and not while we are the ones moving the page
+    if (!sceneSwitcher || scrollRestoreTimer) return
+    writeScrollCookie(Math.round(window.scrollY), SCROLL_MAX_AGE_S)
+  }
+
+  function stopScrollRestore () {
+    clearInterval(scrollRestoreTimer)
+    scrollRestoreTimer = null
+  }
+
+  // The page grows as scenes, the preview and the mixer arrive from OBS, so
+  // keep re-applying the position for a few seconds. Touching the page stops it.
+  function restoreScroll () {
+    var match = document.cookie.match(new RegExp('(?:^|; )' + SCROLL_COOKIE + '=(\\d+)'))
+    stopScrollRestore()
+    if (!match || !Number(match[1])) return
+    var y = Number(match[1])
+    var until = Date.now() + 3000
+    scrollRestoreTimer = setInterval(function () {
+      window.scrollTo(0, y)
+      if (Date.now() > until) stopScrollRestore()
+    }, 100)
+  }
+
+  $(window).on('scroll', function () {
+    if (!scrollSaveTimer) scrollSaveTimer = setTimeout(saveScroll, 200)
+  })
+  $(window).on('pagehide', saveScroll)
+  $(document).on('touchstart wheel mousedown keydown', stopScrollRestore)
+  $(document).on('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') saveScroll()
+    else if (sceneSwitcher) restoreScroll()
+  })
+
   // ---- Connecting / reconnecting ---------------------------------------
   // sessionActive = the user is logged in. It stays true while the socket is
   // down and we are reconnecting, so the page and its state stay put.
@@ -443,6 +495,8 @@
   // Explicit log out: forgets the session.
   async function logout (message) {
     clearSession()
+    stopScrollRestore()
+    writeScrollCookie('', 0)
     $password.val('')
     window.history.replaceState('', document.title, window.location.pathname + window.location.search) // drop the hash
     await showLogin(message || 'Disconnected')
@@ -566,6 +620,7 @@
     collectionSelect = SceneCollectionSelect($('#collection-select'))
     programPanel.setOpen(isProgramItemsPanelOpen)
     previewPanel.setOpen(isPreviewItemsPanelOpen && isStudioMode)
+    restoreScroll()
   }
 
   // Scenes whose name contains "(switch)" get a thumbnail picker for their
