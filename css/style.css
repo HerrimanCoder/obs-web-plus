@@ -552,6 +552,85 @@ strong {
   text-align: center;
 }
 
+.donate {
+  border-top: 1px solid var(--border);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+}
+
+.donate-button {
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  padding: 0;
+}
+
+.donate-button img {
+  display: block;
+  height: auto;
+}
+
+.donate-button:hover img {
+  filter: brightness(1.12);
+}
+
+.donate-panel {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.donate-panel:focus {
+  outline: none;
+}
+
+.donate-logo {
+  height: auto;
+  width: 160px;
+}
+
+.donate-title {
+  font-weight: 700;
+}
+
+.donate-handle {
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.btn.donate-venmo {
+  background: #008cff;
+  border-color: transparent;
+  color: #fff;
+  max-width: 280px;
+  text-decoration: none;
+}
+
+.btn.donate-venmo:hover {
+  background: #0a7ae0;
+}
+
+.donate-hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+/* A QR code needs a white quiet zone to scan reliably on a dark page */
+.donate-qr {
+  background: #fff;
+  border-radius: 14px;
+  box-sizing: content-box;
+  height: auto;
+  padding: 14px;
+  width: 170px;
+}
+
 /* ---------- 7. dialogs ---------- */
 
 dialog.modal-card {

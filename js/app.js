@@ -702,6 +702,18 @@
     setTimeout(function () { $button.text('Copy log') }, 2500)
   })
 
+  // Swap the Donate button for the Venmo details
+  $('#donate-button').on('click', function () {
+    $(this).prop('hidden', true).attr('aria-expanded', 'true')
+    // The logo is optional: it only appears if images/venmo.png exists
+    $('#donate-logo')
+      .on('load', function () { $(this).prop('hidden', false) })
+      .attr('src', 'images/venmo.png')
+    var panel = $('#donate-panel').prop('hidden', false)[0]
+    panel.focus({ preventScroll: true })
+    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  })
+
   $('#btn-disconnect, #btn-logout-bottom').on('click', function () { logout() })
   $('#stream-start').on('click', confirmAction('Start', 'Stream', 'StartStream'))
   $('#stream-stop').on('click', confirmAction('Stop', 'Stream', 'StopStream'))
